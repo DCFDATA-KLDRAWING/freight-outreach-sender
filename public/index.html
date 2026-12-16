@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f4c81">
+  <title>船務承攬陌生開發發送器</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>船務承攬陌生開發發送器</h1>
+      <p>進出口・三角貿易客戶開發｜名單、分群、模板、寄送佇列</p>
+    </div>
+    <button id="installBtn" class="secondary" hidden>安裝到桌面</button>
+  </header>
+
+  <main>
+    <section class="stats" aria-label="統計">
+      <article><strong id="statTotal">0</strong><span>名單總數</span></article>
+      <article><strong id="statValid">0</strong><span>Email 格式有效</span></article>
+      <article><strong id="statSelected">0</strong><span>已選取</span></article>
+      <article><strong id="statQueue">0</strong><span>寄送佇列</span></article>
+    </section>
+
+    <section class="card">
+      <h2>1. 匯入名單</h2>
+      <p class="hint">CSV 欄位：company, contact, title, email, phone, segment, grade, product, origin_port, destination_port, shipment_type, source, notes</p>
+      <div class="row">
+        <label class="fileButton">選擇 CSV<input id="csvFile" type="file" accept=".csv,text/csv" hidden></label>
+        <button id="sampleBtn" class="secondary">載入範例名單</button>
+        <button id="clearBtn" class="danger">清除名單</button>
+      </div>
+      <div class="filters">
+        <label>客群
+          <select id="segmentFilter"><option value="">全部</option><option>進口</option><option>出口</option><option>三角貿易</option></select>
+        </label>
+        <label>等級
+          <select id="gradeFilter"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select>
+        </label>
+        <label class="grow">搜尋<input id="searchInput" placeholder="公司、產品、港口、聯絡人"></label>
+      </div>
+      <div class="tableWrap">
+        <table>
+          <thead><tr><th><input id="selectAll" type="checkbox" aria-label="全選目前篩選結果"></th><th>公司</th><th>聯絡人</th><th>Email</th><th>客群</th><th>等級</th><th>產品</th><th>航線</th><th>型態</th></tr></thead>
+          <tbody id="leadRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>2. 開發信模板</h2>
+        <label>寄件者姓名<input id="senderName" placeholder="例如：Wu"></label>
+        <label>公司名稱<input id="senderCompany" placeholder="例如：XX國際物流"></label>
+        <label>主旨<input id="subjectTemplate"></label>
+        <label>內容<textarea id="bodyTemplate" rows="15"></textarea></label>
+        <p class="hint">可用變數：{{company}} {{contact}} {{product}} {{origin_port}} {{destination_port}} {{shipment_type}} {{sender_name}} {{sender_company}}</p>
+        <button id="queueBtn">把已選名單加入佇列</button>
+      </article>
+
+      <article class="card">
+        <h2>預覽</h2>
+        <p class="hint">預覽第一筆已選取，或目前篩選結果的第一筆。</p>
+        <h3 id="previewSubject"></h3>
+        <pre id="previewBody"></pre>
+        <label>排除／退訂 Email（每行一個）<textarea id="suppression" rows="5" placeholder="unsubscribe@example.com"></textarea></label>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2>3. 確認並寄送</h2>
+      <div class="filters">
+        <label class="grow">後端網址<input id="backendUrl" placeholder="留空代表與本頁相同網址"></label>
+        <label class="grow">APP_TOKEN<input id="appToken" type="password" autocomplete="off" placeholder="後端 .env 裡的 APP_TOKEN"></label>
+      </div>
+      <label class="check"><input id="approved" type="checkbox"> 我已確認收件名單來源、寄件者身分、信件內容與退訂方式</label>
+      <div class="row">
+        <button id="healthBtn" class="secondary">檢查後端狀態</button>
+        <button id="sendBtn">送出本批佇列</button>
+        <button id="exportBtn" class="secondary">匯出佇列 CSV</button>
+        <button id="clearQueueBtn" class="danger">清除佇列</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div class="tableWrap"><table><thead><tr><th>收件者</th><th>公司</th><th>主旨</th><th>狀態</th></tr></thead><tbody id="queueRows"></tbody></table></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

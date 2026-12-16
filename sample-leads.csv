@@ -1,0 +1,4 @@
+company,contact,title,email,phone,segment,grade,product,origin_port,destination_port,shipment_type,source,notes
+範例出口公司,王經理,貿易部經理,trade@example.com,02-0000-0000,出口,A,機械零件,Keelung,Los Angeles,FCL,公司官網公開聯絡資訊,範例資料請勿寄送
+範例進口公司,陳小姐,採購,buyer@example.com,02-0000-0001,進口,B,消費用品,Shanghai,Taichung,LCL,公司官網公開聯絡資訊,範例資料請勿寄送
+範例三角貿易公司,林先生,業務經理,sales@example.com,02-0000-0002,三角貿易,A,電子零組件,Shenzhen,Rotterdam,FCL,公司官網公開聯絡資訊,範例資料請勿寄送

@@ -1,0 +1,6 @@
+.env
+node_modules/
+*.log
+data/
+leads*.csv
+!sample-leads.csv

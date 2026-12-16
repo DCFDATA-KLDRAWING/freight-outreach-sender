@@ -1,1 +1,16 @@
-{"dependencies":{"nodemailer":"^6.9.16"},"engines":{"node":">=20"},"name":"freight-outreach-sender","private":true,"scripts":{"check":"node --check server.mjs && node --check public/app.js","start":"node server.mjs"},"type":"module","version":"0.1.0"}
+{
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "name": "freight-outreach-sender",
+  "private": true,
+  "scripts": {
+    "check": "node --check server.mjs && node --check public/app.js",
+    "start": "node server.mjs"
+  },
+  "type": "module",
+  "version": "0.2.0"
+}

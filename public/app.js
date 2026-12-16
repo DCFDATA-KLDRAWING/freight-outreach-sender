@@ -190,13 +190,20 @@ $('exportBtn').addEventListener('click', () => {
 });
 
 function apiBase() { return $('backendUrl').value.trim().replace(/\/$/, ''); }
+$('outlookBtn').addEventListener('click', () => {
+  window.location.href = `${apiBase()}/auth/microsoft/login`;
+});
 $('healthBtn').addEventListener('click', async () => {
   try {
     const response = await fetch(`${apiBase()}/api/health`);
     const data = await response.json();
-    setStatus(`後端正常：${data.dryRun ? '模擬寄送模式' : '正式寄送模式'}；每批上限 ${data.maxBatch}，每日上限 ${data.dailyLimit}。`);
+    const outlook = data.microsoftAuthorized ? 'Outlook 已授權' : (data.microsoftConfigured ? 'Outlook 尚未授權' : 'Outlook 尚未設定 App ID');
+    setStatus(`後端正常：${data.dryRun ? '模擬寄送模式' : '正式寄送模式'}；${outlook}；每批上限 ${data.maxBatch}，每日上限 ${data.dailyLimit}。`);
   } catch { setStatus('連不到後端。請確認後端已啟動，或填入正確的後端網址。'); }
 });
+if (new URLSearchParams(window.location.search).get('outlook') === 'connected') {
+  setStatus('Outlook 授權完成。正式寄送前請先檢查後端狀態，並只寄一封給自己測試。');
+}
 $('sendBtn').addEventListener('click', async () => {
   if (!$('approved').checked) return setStatus('請先勾選人工確認。');
   if (!state.queue.length) return setStatus('寄送佇列是空的。');

@@ -12,6 +12,7 @@
 - 後端預設 `DRY_RUN=true`，只模擬寄送，不會真的寄出
 - 每批與每日數量上限，避免一次大量寄送
 - PWA 安裝到桌面
+- Outlook / Microsoft 365 使用 Microsoft Graph OAuth 授權寄信，不保存 Outlook 密碼
 
 ## 本機啟動
 

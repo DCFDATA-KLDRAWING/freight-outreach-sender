@@ -5,7 +5,7 @@ header { display:flex; justify-content:space-between; gap:16px; align-items:cent
 header h1 { margin:0 0 6px; font-size:clamp(24px,4vw,38px); }
 header p { margin:0; opacity:.9; }
 main { max-width:1280px; margin:0 auto; padding:20px clamp(12px,3vw,32px) 48px; }
-.stats { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+.stats { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:16px; }
 .stats article,.card { background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 8px 24px rgba(15,76,129,.07); }
 .stats article { padding:18px; display:flex; flex-direction:column; gap:4px; }
 .stats strong { font-size:30px; color:var(--blue); }
@@ -31,3 +31,7 @@ pre { white-space:pre-wrap; background:#f7f9fc; border:1px solid var(--line); bo
 .check input { width:auto; }
 #status { min-height:24px; font-weight:700; color:var(--blue); }
 @media (max-width:800px) { .stats{grid-template-columns:repeat(2,1fr)} .grid{grid-template-columns:1fr} header{align-items:flex-start;flex-direction:column} }
+
+.formGrid { display:grid; grid-template-columns:repeat(4,1fr); gap:0 14px; }
+@media (max-width:1000px){.formGrid{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.formGrid{grid-template-columns:1fr}}

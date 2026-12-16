@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f4c81">
-  <title>船務承攬陌生開發發送器</title>
+  <title>船務承攬客戶開發管理</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -12,8 +12,8 @@
 <body>
   <header>
     <div>
-      <h1>船務承攬陌生開發發送器</h1>
-      <p>進出口・三角貿易客戶開發｜名單、分群、模板、寄送佇列</p>
+      <h1>船務承攬客戶開發管理</h1>
+      <p>進出口・三角貿易客戶資料、跟進、開發信與 Outlook 複製寄送</p>
     </div>
     <button id="installBtn" class="secondary" hidden>安裝到桌面</button>
   </header>
@@ -24,14 +24,19 @@
       <article><strong id="statValid">0</strong><span>Email 格式有效</span></article>
       <article><strong id="statSelected">0</strong><span>已選取</span></article>
       <article><strong id="statQueue">0</strong><span>寄送佇列</span></article>
+      <article><strong id="statDue">0</strong><span>今日待跟進</span></article>
     </section>
 
     <section class="card">
-      <h2>1. 匯入名單</h2>
-      <p class="hint">CSV 欄位：company, contact, title, email, phone, segment, grade, product, origin_port, destination_port, shipment_type, source, notes</p>
+      <h2>1. 客戶資料管理</h2>
+      <p class="hint">CSV 欄位：company, tax_id, contact, title, email, phone, website, address, segment, grade, status, product, origin_port, destination_port, shipment_type, current_forwarder, last_contact, next_followup, source, notes</p>
       <div class="row">
         <label class="fileButton">選擇 CSV<input id="csvFile" type="file" accept=".csv,text/csv" hidden></label>
         <button id="sampleBtn" class="secondary">載入範例名單</button>
+        <button id="newCustomerBtn">新增客戶</button>
+        <button id="exportCustomersBtn" class="secondary">匯出客戶 CSV</button>
+        <button id="backupBtn" class="secondary">備份資料</button>
+        <label class="fileButton">還原備份<input id="restoreFile" type="file" accept=".json,application/json" hidden></label>
         <button id="clearBtn" class="danger">清除名單</button>
       </div>
       <div class="filters">
@@ -41,14 +46,47 @@
         <label>等級
           <select id="gradeFilter"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select>
         </label>
+        <label>狀態
+          <select id="statusFilter"><option value="">全部</option><option>未聯繫</option><option>已寄信</option><option>已回覆</option><option>報價中</option><option>已成交</option><option>暫不聯繫</option><option>拒絕聯繫</option></select>
+        </label>
+        <label class="check"><input id="dueOnly" type="checkbox"> 只看今日待跟進</label>
         <label class="grow">搜尋<input id="searchInput" placeholder="公司、產品、港口、聯絡人"></label>
       </div>
       <div class="tableWrap">
         <table>
-          <thead><tr><th><input id="selectAll" type="checkbox" aria-label="全選目前篩選結果"></th><th>公司</th><th>聯絡人</th><th>Email</th><th>客群</th><th>等級</th><th>產品</th><th>航線</th><th>型態</th></tr></thead>
+          <thead><tr><th><input id="selectAll" type="checkbox" aria-label="全選目前篩選結果"></th><th>公司</th><th>聯絡人</th><th>Email</th><th>客群</th><th>等級</th><th>產品</th><th>航線</th><th>型態</th><th>狀態</th><th>下次跟進</th><th>操作</th></tr></thead>
           <tbody id="leadRows"></tbody>
         </table>
       </div>
+    </section>
+
+    <section class="card" id="customerFormCard">
+      <h2 id="customerFormTitle">新增／編輯客戶</h2>
+      <input id="customerId" type="hidden">
+      <div class="formGrid">
+        <label>公司名稱*<input id="f_company"></label>
+        <label>統一編號<input id="f_tax_id"></label>
+        <label>聯絡人<input id="f_contact"></label>
+        <label>職稱<input id="f_title"></label>
+        <label>Email<input id="f_email" type="email"></label>
+        <label>電話<input id="f_phone"></label>
+        <label>網站<input id="f_website"></label>
+        <label>地址<input id="f_address"></label>
+        <label>客群<select id="f_segment"><option>出口</option><option>進口</option><option>三角貿易</option></select></label>
+        <label>等級<select id="f_grade"><option>A</option><option>B</option><option>C</option></select></label>
+        <label>狀態<select id="f_status"><option>未聯繫</option><option>已寄信</option><option>已回覆</option><option>報價中</option><option>已成交</option><option>暫不聯繫</option><option>拒絕聯繫</option></select></label>
+        <label>主要產品<input id="f_product"></label>
+        <label>起運港<input id="f_origin_port"></label>
+        <label>目的港<input id="f_destination_port"></label>
+        <label>出貨型態<input id="f_shipment_type" placeholder="FCL / LCL / 空運"></label>
+        <label>現有承攬商<input id="f_current_forwarder"></label>
+        <label>最後聯繫日期<input id="f_last_contact" type="date"></label>
+        <label>下次跟進日期<input id="f_next_followup" type="date"></label>
+        <label>資料來源<input id="f_source"></label>
+      </div>
+      <label>備註<textarea id="f_notes" rows="3"></textarea></label>
+      <div class="row"><button id="saveCustomerBtn">儲存客戶</button><button id="resetCustomerBtn" class="secondary">清空表單</button></div>
+      <p class="hint">資料目前保存在這個瀏覽器。請定期按「備份資料」下載備份檔；換電腦時可用「還原備份」匯入。</p>
     </section>
 
     <section class="grid">
@@ -72,7 +110,8 @@
     </section>
 
     <section class="card">
-      <h2>3. 確認並寄送</h2>
+      <h2>3. 複製到 Outlook 寄送</h2>
+      <p class="hint">推薦流程：在佇列逐筆點「複製主旨」與「複製內容」，貼到 Outlook 新郵件；或點「開啟 Outlook」自動帶入收件者、主旨與內容。寄出後回來點「標記已寄」。</p>
       <div class="filters">
         <label class="grow">後端網址<input id="backendUrl" placeholder="留空代表與本頁相同網址"></label>
         <label class="grow">APP_TOKEN<input id="appToken" type="password" autocomplete="off" placeholder="後端 .env 裡的 APP_TOKEN"></label>
@@ -86,7 +125,7 @@
         <button id="clearQueueBtn" class="danger">清除佇列</button>
       </div>
       <p id="status" role="status"></p>
-      <div class="tableWrap"><table><thead><tr><th>收件者</th><th>公司</th><th>主旨</th><th>狀態</th></tr></thead><tbody id="queueRows"></tbody></table></div>
+      <div class="tableWrap"><table><thead><tr><th>收件者</th><th>公司</th><th>主旨</th><th>狀態</th><th>Outlook 操作</th></tr></thead><tbody id="queueRows"></tbody></table></div>
     </section>
   </main>
   <script src="app.js"></script>
